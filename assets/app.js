@@ -406,7 +406,7 @@ const CTOOLS = {
 };
 let SQLLIB=null, sqlLoading=null;
 function loadSQL(){ if(SQLLIB) return Promise.resolve(SQLLIB); if(sqlLoading) return sqlLoading;
-  sqlLoading=new Promise((res,rej)=>{ const sc=document.createElement("script"); sc.src="assets/vendor/sql-asm.js"; sc.onload=()=>initSqlJs().then(S=>{ SQLLIB=S; window.SQLLIB=S; res(S); }).catch(rej); sc.onerror=rej; document.head.appendChild(sc); }); return sqlLoading; }
+  sqlLoading=new Promise((res,rej)=>{ const done=()=>initSqlJs().then(S=>{ SQLLIB=S; window.SQLLIB=S; res(S); }).catch(rej); const emb=document.getElementById("pa-sqljs"); const sc=document.createElement("script"); if(emb){ sc.textContent=emb.textContent; document.head.appendChild(sc); done(); return; } sc.src="assets/vendor/sql-asm.js"; sc.onload=done; sc.onerror=rej; document.head.appendChild(sc); }); return sqlLoading; }
 const SQL_SEED = `
 CREATE TABLE vendedores (id INTEGER PRIMARY KEY, nome TEXT NOT NULL, regiao TEXT);
 CREATE TABLE leads (id INTEGER PRIMARY KEY, criado_em TEXT, nome TEXT, telefone TEXT, cidade TEXT, utm_source TEXT, utm_campaign TEXT, servico TEXT, etapa TEXT, vendedor_id INTEGER REFERENCES vendedores(id));
